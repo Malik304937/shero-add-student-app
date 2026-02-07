@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Report App</title>
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    background: linear-gradient(135deg,#74ebd5,#9face6);
+    padding:20px;
+}
+.card{
+    background:white;
+    padding:20px;
+    margin:15px auto;
+    max-width:500px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+input,button{
+    width:90%;
+    padding:10px;
+    margin:5px;
+    font-size:16px;
+}
+button{
+    background:#4CAF50;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+button:hover{ background:#388E3C; }
+#result{
+    font-size:18px;
+    margin-top:10px;
+    text-align:left;
+}
+</style>
+</head>
+<body>
+
+<h1>Shero 🎓 Student Report App</h1>
+
+<div class="card">
+<h3>Add / Update Student</h3>
+<input id="sname" placeholder="Student Name">
+<input id="fname" placeholder="Father Name">
+<input id="english" type="number" placeholder="English Marks (Total: 75)">
+<input id="ttq" type="number" placeholder="T.T.Q Marks (Total: 50)">
+<input id="islamiat" type="number" placeholder="Islamiat Marks (Total: 100)">
+<input id="chemistry" type="number" placeholder="Chemistry Marks (Total: 60)">
+<input id="computer" type="number" placeholder="Computer Marks (Total: 50)">
+<input id="math" type="number" placeholder="Math Marks (Total: 75)">
+<input id="urdu" type="number" placeholder="Urdu Marks (Total: 75)">
+<input id="physics" type="number" placeholder="Physics Marks (Total: 60)">
+<button onclick="addOrUpdateStudent()">Save / Update Student</button>
+</div>
+
+<div class="card">
+<h3>Search Report (Father Name)</h3>
+<input id="searchFather" placeholder="Enter Father Name">
+<button onclick="searchReport()">View Report</button>
+<div id="result"></div>
+</div>
+
+<script>
+const totalMarks = {
+    English: 75,
+    TTQ: 50,
+    Islamiat: 100,
+    Chemistry: 60,
+    Computer: 50,
+    Math: 75,
+    Urdu: 75,
+    Physics: 60
+};
+
+let students = [];
+
+function addOrUpdateStudent(){
+    let sname = document.getElementById("sname").value.trim();
+    let fname = document.getElementById("fname").value.trim();
+    let marks = {
+        English: parseInt(document.getElementById("english").value),
+        TTQ: parseInt(document.getElementById("ttq").value),
+        Islamiat: parseInt(document.getElementById("islamiat").value),
+        Chemistry: parseInt(document.getElementById("chemistry").value),
+        Computer: parseInt(document.getElementById("computer").value),
+        Math: parseInt(document.getElementById("math").value),
+        Urdu: parseInt(document.getElementById("urdu").value),
+        Physics: parseInt(document.getElementById("physics").value)
+    };
+
+    // Validate inputs
+    for(let sub in marks){
+        if(isNaN(marks[sub]) || marks[sub]<0 || marks[sub] > totalMarks[sub]){
+            alert(`Please enter valid marks for ${sub} (0-${totalMarks[sub]})`);
+            return;
+        }
+    }
+    if(!sname || !fname){
+        alert("Please enter Student Name and Father Name");
+        return;
+    }
+
+    // Check if student already exists
+    let existing = students.find(s => s.student.toLowerCase() === sname.toLowerCase() && s.father.toLowerCase() === fname.toLowerCase());
+
+    if(existing){
+        // Update marks
+        existing.marks = marks;
+        alert("Marks updated successfully ✔");
+    } else {
+        // Add new student
+        students.push({student:sname, father:fname, marks:marks});
+        alert("Student added successfully ✔");
+    }
+
+    // Clear fields
+    document.getElementById("sname").value="";
+    document.getElementById("fname").value="";
+    for(let sub in marks){
+        document.getElementById(sub.toLowerCase()).value="";
+    }
+}
+
+function searchReport(){
+    let fatherName = document.getElementById("searchFather").value.trim().toLowerCase();
+    let result = document.getElementById("result");
+    let found = students.find(s => s.father.toLowerCase() === fatherName);
+
+    if(found){
+        let marksHtml = "";
+        let totalObtained = 0, totalPossible = 0;
+
+        for(let sub in found.marks){
+            let score = found.marks[sub];
+            let status = score >= (totalMarks[sub]*0.5) ? "PASS ✅" : "FAIL ❌";
+            marksHtml += `<p>${sub}: <b>${score}/${totalMarks[sub]}</b> - ${status}</p>`;
+            totalObtained += score;
+            totalPossible += totalMarks[sub];
+        }
+
+        let percentage = ((totalObtained/totalPossible)*100).toFixed(2);
+        let overallStatus = percentage >= 50 ? "PASS ✅" : "FAIL ❌";
+
+        result.innerHTML = `
+        👨‍🎓 Student: <b>${found.student}</b><br>
+        👨 Father: <b>${found.father}</b><br>
+        <h4>Subject-wise Marks:</h4>
+        ${marksHtml}
+        <p>🧮 Total Marks: <b>${totalObtained}/${totalPossible}</b></p>
+        <p>📈 Percentage: <b>${percentage}%</b></p>
+        <p>⭐ Overall Status: <b>${overallStatus}</b></p>
+        `;
+    } else {
+        result.textContent = "No record found ❌";
+    }
+}
+</script>
+
+</body>
+</html>
